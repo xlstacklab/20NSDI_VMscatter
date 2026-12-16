@@ -1,0 +1,81 @@
+WEBVTT
+
+1
+00:00:04.000 --> 00:00:17.483
+This is VMscatter, from our NSDI 2020 paper. It brings space-time coding to backscatter, in arbitrary MIMO configurations. Everything you see here runs live, over the air.
+
+2
+00:00:18.283 --> 00:00:33.227
+First, why do we need it? A backscatter tag sends data by reflecting signals that are already in the air, such as Wi-Fi. It uses very little power. But the reflected signal is weak, and it fades. So bit errors are common.
+
+3
+00:00:33.677 --> 00:00:43.170
+Radios fight fading with many antennas and space-time coding. But a tag cannot make its own signal. It can only switch the phase of what it reflects.
+
+4
+00:00:43.620 --> 00:01:16.143
+VMscatter runs a space-time code on the switches of the tag antennas. The tag gets the full diversity gain of MIMO, with almost no extra power. And it works in arbitrary MIMO configurations, M × K × N, across the Wi-Fi sender, the tag, and the receiver. Whatever MIMO the Wi-Fi link already uses, the tag joins it, and the decoder handles them all. The paper tests configurations such as 2 × 2 × 2. This demo happens to use 1 × 4 × 4.
+
+5
+00:01:19.993 --> 00:01:27.694
+Now the setup. This ESP32 is the Wi-Fi sender. It has one antenna, and it sends on channel 6.
+
+6
+00:01:28.494 --> 00:01:36.989
+This is the view from above. The red board is the tag. A small FPGA drives four RF switches, one for each antenna.
+
+7
+00:01:37.439 --> 00:01:40.025
+Each switch drives one of these four antennas.
+
+8
+00:01:40.475 --> 00:01:45.807
+This ZedBoard listens for Wi-Fi packets. When a packet arrives, it starts the tag.
+
+9
+00:01:46.607 --> 00:01:53.404
+On the right are two USRPs with four antennas. They are the receiver, and they listen on channel 2.
+
+10
+00:01:53.854 --> 00:01:57.907
+The screen shows the decoded data in real time. Let's look at it.
+
+11
+00:02:00.307 --> 00:02:16.539
+Now the modulation. The tag switches at 20 MHz, so the reflected packet moves from channel 6 to channel 2. In every Wi-Fi OFDM symbol, 4 µs long, each tag antenna reflects with phase 0 or π.
+
+12
+00:02:16.989 --> 00:02:43.058
+This is the space-time code. The tag takes four bits, a, b, c and d, shown on top. A purple bit is a one. Each row is one slot, and each column is one antenna. A light cell means the antenna reflects the signal as it is. A purple cell means it flips the phase by 180°. The rows are orthogonal, and every bit goes out through every tag antenna. That is where the diversity comes from.
+
+13
+00:02:43.508 --> 00:03:06.057
+Here is a whole block, with the same colors. Sixteen reference slots come first. Then come twelve groups of four slots, with four bits in each group. The gold box is the group shown on the left. Below, you see what each receive antenna gets in every slot. The tag changes phase inside the cyclic prefix, so each OFDM symbol carries one phase.
+
+14
+00:03:06.507 --> 00:03:13.483
+Each block carries four letters and a CRC. Seven blocks make one packet, 336 bits.
+
+15
+00:03:14.283 --> 00:03:41.206
+Now the demodulation. The receiver finds the Wi-Fi preamble, and divides out the Wi-Fi symbols. Then, from the reference slots, it estimates the channel on every subcarrier. This card shows the sixteen channels, four tag antennas by four receive antennas, on one subcarrier. The number is the gain in dB, against the strongest channel, which is zero. So −20 is 20 dB weaker. The needle shows the phase of each channel.
+
+16
+00:03:41.656 --> 00:04:06.967
+For every group of four slots, the receiver tries all sixteen possible codewords, on all subcarriers and all four receive antennas. Each bar is the distance between one codeword and what was received. The arrow marks the shortest bar. That codeword gives the four decoded bits, shown on the right. The arrow moves because every group of four slots carries different bits. This is maximum likelihood decoding.
+
+17
+00:04:07.417 --> 00:04:13.811
+Then it checks the CRC of every block. These words are decoded from the air, and new ones keep coming in.
+
+18
+00:04:14.611 --> 00:04:16.248
+Let's go back to the live run.
+
+19
+00:04:18.648 --> 00:04:28.675
+The page has now counted more than 10 million bits. And the bit error rate is zero. The tag sends 187.5 kb/s.
+
+20
+00:04:29.475 --> 00:04:35.008
+Thank you for watching. Questions and collaborations are welcome. Please reach out to us.

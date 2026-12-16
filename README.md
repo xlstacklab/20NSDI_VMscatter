@@ -2,6 +2,15 @@
 
 [English](#english-readme) | [中文说明](#chinese-readme)
 
+[![VMscatter live demo](media/demo_teaser.gif)](https://xlstacklab.github.io/demo/vmscatter/)
+
+**Live over-the-air demo: [watch the video](https://xlstacklab.github.io/demo/vmscatter/).**
+VMscatter runs a space-time code on the tag's RF switches and works in arbitrary
+MIMO configurations. The demo runs 1 × 4 × 4: an ESP32 sends 802.11g Wi-Fi, the
+tag reflects it through four antennas, and four receive antennas decode the tag's
+data in real time, 18 million bits with 0 bit errors. See
+[Hardware_Prototype](Hardware_Prototype/README.md).
+
 ---
 
 <a name="english-readme"></a>
@@ -9,7 +18,8 @@
 ## English Readme
 
 This repository contains the MATLAB proof-of-concept and IEEE 802.11n HT
-simulation for **VMscatter**, published at USENIX NSDI 2020:
+simulation for **VMscatter**, published at USENIX NSDI 2020, and an
+over-the-air hardware prototype:
 
 > Xin Liu, Zicheng Chi, Wei Wang, Yao Yao, and Ting Zhu.
 > [VMscatter: A Versatile MIMO Backscatter](https://www.usenix.org/conference/nsdi20/presentation/liu-xin).
@@ -246,6 +256,8 @@ Proof-of-Concept_Simulation/  simplified decoding mechanism
 802.11nHT/                    final packet-level HT simulation
 tests/                        public regression tests
 Circuit/                      VMscatter hardware design files
+Hardware_Prototype/           over-the-air prototype: tag Verilog, ESP32 source, live receiver
+media/                        demo video, captions, teaser
 run_quick_demo.m              short installation/data-flow check
 run_full_evaluation.m         full reference-profile evaluation
 run_high_throughput_evaluation.m  paper T=0 throughput evaluation
@@ -278,7 +290,8 @@ This code is released under the MIT License. See [LICENSE](LICENSE).
 
 ## 中文说明
 
-本仓库包含VMscatter的MATLAB原理仿真和IEEE 802.11n HT完整仿真。论文发表于
+本仓库包含VMscatter的MATLAB原理仿真、IEEE 802.11n HT完整仿真和空中实测的硬件原型
+（见 [Hardware_Prototype](Hardware_Prototype/README.md#chinese)）。论文发表于
 USENIX NSDI 2020：
 
 > Xin Liu, Zicheng Chi, Wei Wang, Yao Yao, and Ting Zhu.
@@ -477,6 +490,8 @@ Proof-of-Concept_Simulation/  简化原理解码仿真
 802.11nHT/                    最终packet-level HT仿真
 tests/                        公开回归测试
 Circuit/                      VMscatter硬件设计文件
+Hardware_Prototype/           空中实测原型：标签Verilog、ESP32源、实时接收端
+media/                        演示视频、字幕、动图
 run_quick_demo.m              快速安装/数据流检查
 run_full_evaluation.m         完整reference-profile评估
 run_high_throughput_evaluation.m  论文T=0 throughput评估

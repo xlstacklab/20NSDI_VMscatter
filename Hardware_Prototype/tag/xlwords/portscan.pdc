@@ -1,0 +1,9 @@
+set_io osc_in  -pinname 15 -fixed yes -iostd LVCMOS33
+set_io rst_pin -pinname 10 -fixed yes -iostd LVCMOS33
+set_io sw2     -pinname 98 -fixed yes -iostd LVCMOS33 -out_load 2
+set_io sw3     -pinname 94 -fixed yes -iostd LVCMOS33
+set_io sw4     -pinname 93 -fixed yes -iostd LVCMOS33
+set_io sw5     -pinname 92 -fixed yes -iostd LVCMOS33
+
+
+set_io trig_in -pinname 79 -fixed yes -iostd LVCMOS33

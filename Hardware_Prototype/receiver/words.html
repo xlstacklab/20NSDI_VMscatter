@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" style="color-scheme: light">
+<head>
+<meta charset="utf-8">
+<title>VMscatter | Orthogonal STC</title>
+<style>
+  :root {
+    --page: #eef2fd; --surface: #ffffff; --cell: #e6ecfc; --line: #d5dcf6; --text: #142350; --text2: #475981; --gold: #4238b1;
+    --wifi: #2362cc; --tag: #6340c9; --ref: #8195d2; --good: #345ce0; --bad: #c13766; --grid: #c8d2f3;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 22px/1.25 "Segoe UI", system-ui, Ubuntu, sans-serif;
+         display: grid; grid-template-rows: auto auto 1fr 0.86fr; gap: 12px; padding: 14px 22px 16px; overflow: hidden; cursor: none; }
+  header { display: flex; align-items: baseline; gap: 22px; }
+  h1 { margin: 0; font-size: 46px; font-weight: 800; color: var(--gold); letter-spacing: .5px; }
+  .sub { font-size: 30px; color: var(--text); font-weight: 500; }
+  .live { margin-left: auto; font-size: 26px; font-weight: 600; }
+  .dot { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: var(--bad); margin-right: 10px; }
+  .dot.on { background: var(--good); box-shadow: 0 0 12px var(--good); }
+  .row { display: grid; gap: 12px; min-height: 0; }
+  .chain { grid-template-columns: 1.02fr 52px 1.1fr 52px 1.2fr; align-items: stretch; }
+  .arrow { display: flex; align-items: center; justify-content: center; font-size: 54px; color: var(--text2); font-weight: 300; }
+  .card { background: var(--surface); border-radius: 14px; padding: 12px 20px 12px; position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+  .card h2 { margin: 0 0 4px; font-size: 26px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 1.5px; white-space: nowrap; }
+  .card h2 span { color: var(--text2); font-weight: 500; text-transform: none; letter-spacing: 0; margin-left: 12px; }
+  .wifi h2 { color: var(--wifi); } .tagc h2, .data h2 { color: var(--tag); }
+  .kv { display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; row-gap: 2px; font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .kv i { font-style: normal; color: var(--text2); font-weight: 600; margin-right: 12px; }
+  .data .kv { font-size: 40px; }
+  .ok { color: var(--good); } .warn { color: var(--gold); }
+  .r2 { grid-template-columns: 1fr 1.95fr; }
+  .r3 { grid-template-columns: 1fr 0.95fr 1fr; }
+  canvas { width: 100%; flex: 1; min-height: 0; display: block; }
+
+  /* space-time code card */
+  .stc { flex: 1; min-height: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 8px; }
+  .bits4 { display: flex; align-items: center; gap: 10px; font-size: 30px; font-weight: 700; }
+  .bits4 .lab { color: var(--text2); font-weight: 600; margin-right: 6px; }
+  .chip { width: 74px; height: 46px; border-radius: 8px; background: var(--cell); display: flex; align-items: center; justify-content: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  .chip em { font-style: italic; color: var(--text2); font-weight: 600; }
+  .chip.pi { background: var(--tag); color: #14100c; } .chip.pi em { color: #3a2410; }
+  .mat { display: grid; grid-template-columns: 96px repeat(4, 1fr); grid-template-rows: 30px repeat(4, 1fr); gap: 4px; min-height: 0; }
+  .mat .h { color: var(--text2); font-size: 21px; font-weight: 600; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .mat .rl { justify-content: flex-start; }
+  .mat .c { border-radius: 8px; background: var(--cell); display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 700; font-style: italic; }
+  .mat .c.pi { background: var(--tag); color: #14100c; }
+  .legend { display: flex; gap: 22px; font-size: 21px; color: var(--text2); align-items: center; white-space: nowrap; }
+  .sw { display: inline-block; width: 20px; height: 20px; border-radius: 5px; background: var(--cell); margin-right: 8px; vertical-align: -3px; }
+  .sw.pi { background: var(--tag); } .sw.g { background: var(--good); } .sw.b { background: var(--bad); } .sw.x { background: #bbc4dc; }
+
+  /* tag data card */
+  .blocks { display: grid; grid-template-columns: auto 1fr auto auto; column-gap: 20px; row-gap: 0; font-size: 25px; font-variant-numeric: tabular-nums; align-items: baseline; }
+  .blocks .n { color: var(--text2); font-weight: 600; }
+  .blocks .hex { font-family: "DejaVu Sans Mono", Consolas, monospace; font-weight: 600; letter-spacing: 1px; white-space: nowrap; }
+  .blocks .asc { font-weight: 700; color: var(--tag); }
+  .blocks .crc { font-weight: 700; }
+  #hist { flex: 0 0 34px; margin-top: 8px; }
+  body{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform-origin:center center;background:transparent}
+  html{background:linear-gradient(120deg,#e8f0ff,#f0eeff 60%,#eaeaff);overflow:hidden}
+  .card{box-shadow:0 4px 16px #3442a00c;border:1px solid #d8dff7}
+  .data{background:linear-gradient(115deg,#1c3482,#4f36ac);color:#fff;border:0}
+  .data h2,.data h2 span,.data i{color:#e6eaff}
+  .data .kv{font-size:33px;column-gap:12px;grid-template-columns:1fr 1.1fr}
+  .kv{font-size:32px}
+  .chip.pi,.mat .c.pi,.chip.pi em{color:white}
+  .legend{font-size:20px;gap:17px}
+  .sw.x{background:#bbc4dc}
+  .r3 h2 span{font-size:21px}
+  .sub{font-size:28px}
+  .live{color:var(--wifi)}
+  .blocks{font-size:24px}
+  .blocks .asc { font-family: "DejaVu Sans Mono", Consolas, monospace; white-space:pre; }
+  .r3 h2 #bt { color:var(--tag); font-size:23px; font-weight:680; }
+  .blocks {display:block;overflow:hidden;flex:0 0 217px;position:relative}
+  .wordrow {display:grid;grid-template-columns:110px 1fr 96px;align-items:center;line-height:31px;height:31px;padding:0 9px;border-radius:6px}
+  .wordrow:last-child {background:#eeebff}
+  .wordrow .asc {font-size:25px;letter-spacing:.03em}
+  .wordrow .hex {font-size:22px;letter-spacing:.7px}
+  .wordrow .crc {font-size:21px;text-align:right}
+  #d_bits {font-size:0.90em;letter-spacing:-0.6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>VMscatter</h1>
+  <span class="sub">1 × 4 × 4 Wi-Fi backscatter &nbsp; / &nbsp; Orthogonal space-time coding</span>
+  <span class="live"><span class="dot" id="dot"></span><span id="stage">connecting</span></span>
+</header>
+
+<section class="row chain">
+  <div class="card wifi"><h2>Wi-Fi<span>ESP32 · 1 antenna</span></h2>
+    <div class="kv"><div>802.11g OFDM</div><div>6 Mb/s</div><div>ch 6</div><div><span id="source">Known payload</span></div></div></div>
+  <div class="arrow">→</div>
+  <div class="card tagc"><h2>Tag<span>FPGA + 4 RF switches · 4 antennas</span></h2>
+    <div class="kv"><div>phase 0 or π</div><div>4 µs slot</div><div>20 MHz switch</div><div>→ ch 2</div></div></div>
+  <div class="arrow">→</div>
+  <div class="card data"><h2>STC performance<span>Accepted frames</span></h2>
+    <div class="kv"><div><i>BER</i><b id="d_ber">–</b></div><div><i>PRR</i><b id="d_prr">–</b></div><div><i>bits</i><b id="d_bits">–</b></div><div title="CRC-verified coded bits per accepted tag airtime, including parity and repetitions" id="d_rate">– kb/s</div></div></div>
+</section>
+
+<section class="row r2">
+  <div class="card"><h2>Space-time code<span>4 bits → 4 slots</span></h2>
+    <div class="stc">
+      <div class="bits4"><span class="lab">bits</span><span class="chip" id="b0"></span><span class="chip" id="b1"></span><span class="chip" id="b2"></span><span class="chip" id="b3"></span></div>
+      <div class="mat" id="mat"></div>
+      <div class="legend"><span><span class="sw"></span>0° unchanged</span><span><span class="sw pi"></span>180° flip</span><span>C Cᵀ = 4I</span></div>
+    </div></div>
+  <div class="card"><h2 style="color:var(--tag)">Tag modulation<span>One phase per antenna every 4 µs</span></h2><canvas id="mod"></canvas></div>
+</section>
+
+<section class="row r3">
+  <div class="card"><h2 style="color:var(--wifi)">4 × 4 channel<span>Strongest = 0 dB · phase · tone +2</span></h2><canvas id="chan"></canvas></div>
+  <div class="card"><h2>Maximum likelihood<span id="softt">16 candidates</span></h2><canvas id="soft"></canvas></div>
+  <div class="card"><h2 style="color:var(--tag)">Tag data<span id="bt">Decoded words</span></h2>
+    <div class="blocks" id="blocks"></div><canvas id="hist"></canvas>
+    <div class="legend" style="margin-top:6px"><span><span class="sw g"></span>CRC passed</span><span><span class="sw b"></span>CRC failed</span><span><span class="sw x"></span>Excluded</span></div></div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = { wifi: css('--wifi'), tag: css('--tag'), ref: css('--ref'), text: css('--text'), text2: css('--text2'), grid: css('--grid'),
+            good: css('--good'), bad: css('--bad'), surface: css('--surface'), gold: css('--gold'), cell: css('--cell') };
+const FONT = (px, w) => `${w || 600} ${px}px "Segoe UI", system-ui, Ubuntu, sans-serif`;
+// Reconstruct signs from the ML decisions of the latest displayed block.
+const TRAIN = [0, 0, 0, 0, 5, 3, 9, 12, 6, 10, 0, 15, 3, 5, 6, 0];
+const SYM = [['a', 'b', 'c', 'd'], ['−b', 'a', '−d', 'c'], ['−c', 'd', 'a', '−b'], ['−d', '−c', 'b', 'a']];
+function sizePage(){document.body.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1920,innerHeight/1080)+')'}
+sizePage(); addEventListener('resize',sizePage);
+let S = null, pageV = null, t0 = performance.now();
+
+function ctxOf(id) {
+  const c = $(id), r = {width:c.clientWidth,height:c.clientHeight}, d = window.devicePixelRatio || 1;
+  if (c.width !== Math.round(r.width * d) || c.height !== Math.round(r.height * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
+  const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height); return [g, r.width, r.height];
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+const sgn = n => [3, 2, 1, 0].map(k => (n >> k) & 1 ? -1 : 1);          // nibble -> 4 signs, +1 = phase 0, -1 = phase pi
+function code(n) { const [a, b, c, d] = sgn(n); return [[a, b, c, d], [-b, a, -d, c], [-c, d, a, -b], [-d, -c, b, a]]; }
+function fmtBits(n) { return n.toLocaleString('en-US'); }
+function fmtBer(e, n) {
+  if (!n) return '–'; if (!e) return '0';
+  const x = (e / n).toExponential(1).split('e'); const sup = String(+x[1]).replace(/-/, '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+  return x[0] + '×10' + sup;
+}
+
+// the matrix card is DOM
+(function buildMat() {
+  const m = $('mat'); let h = '<div></div>';
+  for (let a = 0; a < 4; a++) h += `<div class="h">antenna ${a + 1}</div>`;
+  for (let s = 0; s < 4; s++) { h += `<div class="h rl">slot ${s + 1}</div>`; for (let a = 0; a < 4; a++) h += `<div class="c" id="m${s}${a}">${SYM[s][a]}</div>`; }
+  m.innerHTML = h;
+})();
+
+function drawCode(nib) {
+  const s = sgn(nib), M = code(nib);
+  for (let i = 0; i < 4; i++) { const e = $('b' + i); e.className = 'chip' + (s[i] < 0 ? ' pi' : ''); e.innerHTML = `<em>${'abcd'[i]}</em>${s[i] < 0 ? 1 : 0}`; }
+  for (let r = 0; r < 4; r++) for (let a = 0; a < 4; a++) $('m' + r + a).className = 'c' + (M[r][a] < 0 ? ' pi' : '');
+}
+
+function drawMod(v, grp) {
+  const [g, W, H] = ctxOf('mod'); const L = 132, R = 8, top = 34, gw = (W - L - R) / 64;
+  const gh = Math.min(30, (H * 0.44 - top) / 4), gridH = gh * 4;
+  const nib = v.word;
+  // brackets
+  g.font = FONT(21, 600); g.textBaseline = 'middle'; g.textAlign = 'center';
+  const seg = (x0, x1, txt, col) => { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + 3, top - 6); g.lineTo(x0 + 3, top - 12); g.lineTo(x1 - 3, top - 12); g.lineTo(x1 - 3, top - 6); g.stroke();
+    g.fillStyle = C.text2; const tw = g.measureText(txt).width + 16; g.fillStyle = C.surface; g.fillRect((x0 + x1) / 2 - tw / 2, top - 26, tw, 24); g.fillStyle = C.text2; g.fillText(txt, (x0 + x1) / 2, top - 13); };
+  seg(L, L + 16 * gw, 'reference', C.ref); seg(L + 16 * gw, L + 64 * gw, 'data · 12 groups of 4 slots · 4 bits each', C.tag);
+  g.textAlign = 'left'; g.fillStyle = C.text2; g.font = FONT(21, 600);
+  for (let a = 0; a < 4; a++) g.fillText('antenna ' + (a + 1), 0, top + gh * (a + .5));
+  for (let s = 0; s < 64; s++) {
+    let sg; if (s < 16) sg = sgn((v.pilots||TRAIN)[s]); else { const k = (s - 16) >> 2; sg = code(nib[k])[(s - 16) & 3]; }
+    for (let a = 0; a < 4; a++) { g.fillStyle = sg[a] < 0 ? C.tag : C.cell; rr(g, L + s * gw + 1, top + a * gh + 1, gw - 2, gh - 2, 3); g.fill(); }
+  }
+  const x0 = L + (16 + grp * 4) * gw; g.strokeStyle = C.gold; g.lineWidth = 3; rr(g, x0 - 1, top - 2, 4 * gw + 2, gridH + 4, 5); g.stroke();
+  // what each receive antenna sees: amplitude per slot
+  const y0 = top + gridH + 34, th = (H - y0 - 4) / 4; let mx = 0; v.zabs.forEach(r => r.forEach(z => mx = Math.max(mx, z)));
+  g.fillStyle = C.text2; g.font = FONT(21, 600); g.textAlign = 'left';
+  g.fillText('received amplitude in each slot', L, y0 - 16);
+  for (let r = 0; r < 4; r++) {
+    const yb = y0 + th * (r + 1) - 5, hh = th - 12;
+    g.fillStyle = C.text2; g.fillText('receive ' + (r + 1), 0, yb - hh / 2);
+    g.strokeStyle = C.grid; g.lineWidth = 1; g.beginPath(); g.moveTo(L, yb + .5); g.lineTo(W - R, yb + .5); g.stroke();
+    g.fillStyle = C.wifi;
+    for (let s = 0; s < 64; s++) { const h = Math.max(2, hh * v.zabs[r][s] / mx); rr(g, L + s * gw + 1, yb - h, gw - 2, h, [3, 3, 0, 0]); g.fill(); }
+  }
+  g.strokeStyle = C.gold; g.lineWidth = 2; g.setLineDash([5, 5]); g.strokeRect(x0, y0 - 2, 4 * gw, H - y0 - 2); g.setLineDash([]);
+}
+
+function ramp(t) {                                   // one hue, dark -> bright
+  t = Math.max(0, Math.min(1, t)); const a = [231, 236, 255], b = [144, 173, 253];
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
+}
+function drawChan(v) {
+  const [g, W, H] = ctxOf('chan'); const L = 124, T = 30, cw = (W - L) / 4, ch = (H - T) / 4;
+  let mx = -1e9; v.hmag.forEach(r => r.forEach(x => mx = Math.max(mx, x)));
+  g.font = FONT(21, 600); g.textBaseline = 'middle'; g.fillStyle = C.text2; g.textAlign = 'center';
+  for (let r = 0; r < 4; r++) g.fillText('receive ' + (r + 1), L + cw * (r + .5), T / 2 - 2);
+  g.textAlign = 'left'; for (let a = 0; a < 4; a++) g.fillText('antenna ' + (a + 1), 0, T + ch * (a + .5));
+  for (let a = 0; a < 4; a++) for (let r = 0; r < 4; r++) {
+    const d = v.hmag[a][r] - mx, x = L + r * cw, y = T + a * ch;
+    g.fillStyle = ramp(1 + d / 18); rr(g, x + 2, y + 2, cw - 4, ch - 4, 8); g.fill();
+    // phase needle
+    const cx = x + cw * .27, cy = y + ch / 2, R = Math.min(cw * .15, ch * .32), p = v.hph[a][r];
+    g.strokeStyle = 'rgba(36,42,120,.3)'; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R, 0, 2 * Math.PI); g.stroke();
+    g.strokeStyle = C.text; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + R * Math.cos(p), cy - R * Math.sin(p)); g.stroke();
+    g.fillStyle = C.text; g.font = FONT(28, 700); g.textAlign = 'center'; g.fillText(Math.round(d) === 0 ? '0' : d.toFixed(0).replace('-', '−'), x + cw * .68, cy + 1);
+  }
+}
+
+function drawSoft(v,grp) {
+  const [g,W,H]=ctxOf('soft'), ds=v.scores[grp], best=ds.indexOf(Math.min(...ds)), max=Math.max(...ds,1e-10);
+  const bw=(W-10)/16, floor=H-42;
+  g.font=FONT(22,600);g.fillStyle=C.text2;g.textAlign='left';
+  g.fillText('Weighted distance · minimum',4,26);
+  g.font=FONT(28,750);g.fillStyle=C.tag;g.textAlign='right';g.fillText(best.toString(2).padStart(4,'0'),W-4,27);
+  g.textAlign='center';g.font=FONT(21,650);
+  ds.forEach((d,i)=>{
+    const x=5+i*bw,dh=Math.max(5,(floor-55)*d/max);
+    g.fillStyle=i===best?C.tag:'#96b8ff';rr(g,x+3,floor-dh,bw-6,dh,4);g.fill();
+    if(i===best){g.fillText('▼',x+bw/2,floor-dh-8)}
+    g.fillStyle=i===best?C.tag:C.text2;g.fillText(i.toString(16).toUpperCase(),x+bw/2,floor+28);
+  });
+}
+// Move a whole row so the text, the six received bytes and their CRC stay together.
+function appendWord(v,b,move){
+  const box=$('blocks'), row=document.createElement('div');
+  row.className='wordrow';
+  const bytes=v.raw[b].match(/../g);
+  const word=bytes.slice(0,4).map(x=>{const k=parseInt(x,16);return k>=32&&k<127?String.fromCharCode(k):'·'}).join('');
+  for(const [cls,txt] of [['asc',word],['hex',bytes.join(' ').toUpperCase()],['crc',v.crc[b]?'✓ CRC':'✗ CRC']]){
+    const e=document.createElement('span');e.className=cls;e.textContent=txt;
+    if(cls==='crc')e.style.color=v.crc[b]?'var(--good)':'var(--bad)';
+    row.append(e);
+  }
+  box.append(row);
+  if(box.children.length>7){
+    if(move){
+      const outgoing=box.firstElementChild;
+      const anim=[...box.children].map(el=>el.animate([{transform:'translateY(0)'},{transform:'translateY(-31px)'}],
+        {duration:405,easing:'cubic-bezier(.33,.02,.22,1)',fill:'forwards'}));
+      anim[0].onfinish=()=>{outgoing.remove();anim.forEach(a=>a.cancel())};
+    } else box.firstElementChild.remove();
+  }
+}
+function drawHist(hist) {
+  const [g, W, H] = ctxOf('hist'); const n = 120, w = W / n, h0 = hist.slice(-n);
+  h0.forEach((c, i) => { g.fillStyle = c === 0 ? C.good : c === 3 ? C.bad : '#bbc4dc'; rr(g, i * w + 1, 2, w - 2, H - 4, 3); g.fill(); });
+}
+
+let sample=null, line=6, due=0, current=null;
+function frame(){
+  const t=performance.now()-t0;
+  if(S?.views?.length && S.now-S.views[0].t<6 && t>=due && $('blocks').childElementCount<=7){
+    let advance=true;
+    if(!sample || line===6){
+      const fresh=S.views.filter(x=>x.t>(sample?.t||0));
+      const next=fresh.find(x=>x.tag_bank===((sample?.tag_bank??-1)+1)%4)
+             ||fresh.find(x=>x.tag_bank!==sample?.tag_bank) ||fresh[0];
+      if(next){
+        if(!sample){
+          for(let j=0;j<6;j++)appendWord(next,j,false);
+          line=6;
+        } else line=0;
+        sample=next;
+      }else advance=false;
+    }else line++;
+    if(advance){
+      appendWord(sample,line,true);
+      current={...sample.per[line],word:sample.nib[line],pilots:line===0?sample.pilots:TRAIN};
+      $('source').textContent='Payload '+String.fromCharCode(65+sample.variant);
+      due=t+650;
+    }
+  }
+  if(current){
+    const grp=Math.floor(t/330)%12;
+    drawCode(current.word[grp]);drawMod(current,grp);drawChan(current);drawSoft(current,grp);
+  }
+  setTimeout(frame,65);
+}
+async function tick() {
+  try {
+    const s = await (await fetch('/state', { cache: 'no-store' })).json(); if (pageV === null) pageV = s.ver; else if (s.ver !== pageV) { location.reload(); return; }
+    S = s; const t = s.tot;
+    $('d_ber').textContent = fmtBer(t.errs, t.bits); $('d_bits').textContent = fmtBits(t.bits);
+    $('d_rate').textContent=t.kbps==null?'– kb/s':t.kbps.toFixed(2)+' kb/s';
+    $('d_rate').title='CRC-verified coded bits per accepted tag airtime, including parity and repetitions. '+(t.blocks_ok*48).toLocaleString('en-US')+' bits / '+t.air_s.toFixed(6)+' s';
+    $('d_prr').title=t.clean+' frames with all CRCs valid / '+t.found+' accepted frames. '+(t.sent-t.found)+' of '+t.sent+' frames excluded.';
+    $('d_prr').textContent = t.prr == null ? '–' : (100 * t.prr).toFixed(2) + ' %';
+    const live = s.status.state === 'running' && s.views.length && s.now - s.views[0].t < 6;
+    $('dot').className = 'dot' + (live ? ' on' : ''); $('stage').textContent = live ? 'live' : s.status.state === 'running' ? 'waiting for packets' : s.status.state;
+    drawHist(s.hist);
+  } catch (e) { $('dot').className = 'dot'; $('stage').textContent = 'no connection'; }
+}
+setInterval(tick, 300); tick(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
