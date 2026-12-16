@@ -23,7 +23,6 @@ def init_esp():
     assert all(t in status for t in ('ch=6,','rate=G6,','mpdu=1496,','int_us=20000,','pwr_q=40,','running=0','type=P'))
     return ser
 
-sys.path.insert(0,str(Path(__file__).resolve().parents[3]/'21NSDI_TScatter/Hardware_Prototype/receiver'))   # TScatter repository, cloned next to this one
 
 from concurrent.futures import ThreadPoolExecutor
 FS=10_000_000

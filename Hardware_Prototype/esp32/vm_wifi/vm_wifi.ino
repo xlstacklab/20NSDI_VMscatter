@@ -8,7 +8,7 @@
 
 static Preferences prefs;
 
-static const char *SSID = "TScatter_WiFi_beacon";
+static const char *SSID = "VMscatter_WiFi_probe";
 static const int SYNC_PIN = 4;
 static int MPDU = 1496;
 static uint32_t int_us = 102400;

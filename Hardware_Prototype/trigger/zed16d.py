@@ -3,9 +3,8 @@
 The cyclic words carry GPIO data in the low bits, not an RF test waveform."""
 import sys,os,time,glob,re,atexit,signal
 import numpy as np
-# zed.py, zed_tag.py and tx_iq_capture_rx_local.py come from the LScatter repository (clone it next to this one, or set LSCATTER_ZED).
 HERE=os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0,os.path.abspath(os.environ.get('LSCATTER_ZED',os.path.join(HERE,'..','..','..','20SIGCOMM_LScatter','zed'))))
+sys.path.insert(0,HERE)   # zed.py, zed_tag.py and the board driver tx_iq_capture_rx_local.py sit next to this file
 import zed_tag as zt
 import zed
 def command(board,s,t=20):

@@ -5,13 +5,11 @@ import os, sys, binascii
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# tsc_lib.py and wifi_rx.py come from the TScatter repository (clone it next to this one, or set TSCATTER_RX);
 # ../tag holds the tag ROM generators (xlbank, xlwords) that give the expected bits.
-TSCATTER_RX = os.environ.get("TSCATTER_RX", os.path.join(HERE, "..", "..", "..", "21NSDI_TScatter", "Hardware_Prototype", "receiver"))
-for p in (TSCATTER_RX, os.path.join(HERE, "..", "tag")):
+for p in (HERE, os.path.join(HERE, "..", "tag")):
     sys.path.insert(0, os.path.abspath(p))
-import tsc_lib
-from wifi_rx import LTF_T, LTF64
+import wifi_ofdm
+from wifi_ofdm import LTF_T, LTF64
 
 FS = 20e6
 F_SRC = 2437e6
@@ -34,7 +32,7 @@ def payload(index):
         k=end
     return bytes(buf)
 assert payload(0)==PSDU
-BANK = np.stack([tsc_lib.tx_symbols(payload(i), 6, SCR7) for i in range(4)])
+BANK = np.stack([wifi_ofdm.tx_symbols(payload(i), 6, SCR7) for i in range(4)])
 NSYM = BANK.shape[1]
 UNK = np.arange((16 + 8 * 24) // 24, (16 + 8 * 32 + 6 - 1) // 24 + 1)   # symbols that carry the 8-byte timestamp
 K64 = np.fft.fftfreq(64) * 64

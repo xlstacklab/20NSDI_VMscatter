@@ -17,7 +17,7 @@ antennas × K tag antennas × N receive antennas); this prototype is 1 × 4 × 4
 | | |
 | --- | --- |
 | Wi-Fi source | ESP32-S3, one antenna, 802.11g OFDM 6 Mb/s, Wi-Fi channel 6, 1500-byte probe responses every 20 ms; four known payloads in turn |
-| Trigger | ZedBoard + FMCOMMS4 energy detector on channel 6 (the detector image of [20SIGCOMM_LScatter](https://github.com/xlstacklab/20SIGCOMM_LScatter)); it starts the tag on every packet |
+| Trigger | ZedBoard + FMCOMMS4 energy detector on channel 6; it starts the tag on every packet |
 | Tag | IGLOO nano AGLN250 FPGA, 20 MHz clock, four RF switches and four antennas; a 20 MHz square wave moves the copy to channel 2 |
 | Tag phases | one phase per antenna per 4 µs OFDM symbol: 0 or π, changed inside the cyclic prefix |
 | Receiver | USRP X300 (2 channels) + USRP B210 (2 channels), shared 10 MHz and PPS, all on channel 2 (2417 MHz) |
@@ -94,6 +94,7 @@ against the tag's ROM, CRC bits included.
 | `receiver/ortho_rx.py` | the receiver and decoder: preamble, Wi-Fi symbol removal, per-subcarrier fit, 16-codeword ML, CRC |
 | `receiver/ortho_live.py`, `words.html`, `ortho.html` | the live demo: captures, decodes with worker processes, and serves the page on port 8086 |
 | `receiver/vm_rig.py` | sets up the X300, the B210, the ESP32 and the ZedBoard detector, and records one burst |
+| `receiver/wifi_ofdm.py` | the 802.11a/g transmitter model (data symbols of the known frame) and the L-LTF, written from the 802.11 standard |
 | `receiver/esp_psdu.bin` | the ESP32's frame; the receiver rebuilds the four payloads from it |
 | `receiver/audit_xlbank.py` | recounts a session log against the tag's Verilog ROM and checks every CRC |
 | `receiver/ortho_checks.py` | checks the codebook (orthogonality, rank, distances); with a saved batch, replays it |
@@ -101,7 +102,9 @@ against the tag's ROM, CRC bits included.
 | `tag/xlwords/`, `tag/xlbank/` | tag images with words or 28-character messages in ROM; `generate.py` writes `portscan.v` from `orthocp` |
 | `tag/*/build.tcl`, `export_svf.tcl` | Libero SoC 11.x build and FlashPro SVF export |
 | `esp32/vm_wifi/` | ESP32-S3 firmware for the Wi-Fi source (`VARY` turns on the four payloads) |
-| `trigger/zed16d.py`, `gpio_fast.py`, `paths16b.py` | start the ZedBoard detector, read its counter, set up the ESP32 over USB serial |
+| `trigger/zed16d.py`, `zed_tag.py`, `zed.py`, `gpio_fast.py` | start the ZedBoard detector over the board's USB serial port and read its counter |
+| `trigger/tx_iq_capture_rx_local.py` | copied to the ZedBoard and run there: sets up the FMCOMMS4 for the detector |
+| `trigger/paths16b.py` | sets up the ESP32 over USB serial |
 
 ## Run
 
@@ -112,12 +115,7 @@ cd Hardware_Prototype/receiver
 python3 ortho_checks.py
 ```
 
-With hardware (Ubuntu, UHD 4.x with `python3-uhd`, `pyserial`). Clone
-[21NSDI_TScatter](https://github.com/xlstacklab/21NSDI_TScatter) (802.11g
-receiver pieces) and [20SIGCOMM_LScatter](https://github.com/xlstacklab/20SIGCOMM_LScatter)
-(ZedBoard helpers and detector image) next to this repository, or point
-`TSCATTER_RX` and `LSCATTER_ZED` at their `Hardware_Prototype/receiver` and
-`zed` folders.
+With hardware (Ubuntu, UHD 4.x with `python3-uhd`, `pyserial`):
 
 ```bash
 # tag: build and export the programming file, then program the IGLOO with FlashPro
@@ -172,7 +170,7 @@ Wi-Fi 信道，并在四个射频开关上做空时编码。四根接收天线�
 | | |
 | --- | --- |
 | Wi-Fi 源 | ESP32-S3，一根天线，802.11g OFDM 6 Mb/s，信道 6，每 20 ms 一个 1500 字节的 probe response，四种已知负载轮换 |
-| 触发 | ZedBoard + FMCOMMS4 在信道 6 上做能量检测（用 [20SIGCOMM_LScatter](https://github.com/xlstacklab/20SIGCOMM_LScatter) 的检测器镜像），每个包触发一次标签 |
+| 触发 | ZedBoard + FMCOMMS4 在信道 6 上做能量检测，每个包触发一次标签 |
 | 标签 | IGLOO nano AGLN250 FPGA，20 MHz 时钟，四个射频开关、四根天线；20 MHz 方波把副本移到信道 2 |
 | 标签相位 | 每根天线每个 4 µs OFDM 符号一个相位：0 或 π，在循环前缀里切换 |
 | 接收端 | USRP X300（2 路）+ USRP B210（2 路），共用 10 MHz 和 PPS，都收信道 2（2417 MHz） |
@@ -234,10 +232,7 @@ cd Hardware_Prototype/receiver
 python3 ortho_checks.py
 ```
 
-用硬件（Ubuntu，UHD 4.x 和 `python3-uhd`，`pyserial`）。把
-[21NSDI_TScatter](https://github.com/xlstacklab/21NSDI_TScatter)（802.11g 接收部分）和
-[20SIGCOMM_LScatter](https://github.com/xlstacklab/20SIGCOMM_LScatter)（ZedBoard 工具和检测器镜像）
-克隆到本仓库旁边，或者用 `TSCATTER_RX`、`LSCATTER_ZED` 指向它们的 `Hardware_Prototype/receiver` 和 `zed` 目录。
+用硬件（Ubuntu，UHD 4.x 和 `python3-uhd`，`pyserial`）：
 
 ```bash
 # 标签：编译并导出编程文件，再用 FlashPro 烧到 IGLOO
