@@ -289,7 +289,7 @@ Setup, the space-time code, the decoder, the demo page and how to run them:
 
 ## License
 
-This code is released under the MIT License. See [LICENSE](LICENSE).
+This repository is released under the MIT License. See [LICENSE](LICENSE).
 
 ## Citation
 
@@ -549,7 +549,7 @@ USRP B210（四个接收通道）。ZedBoard 的能量检测器在每个包到�
 
 ## 许可证
 
-本代码采用 MIT License 发布，详见 [LICENSE](LICENSE)。
+本仓库使用 MIT License 发布。详见 [LICENSE](LICENSE)。
 
 ## 引用
 
